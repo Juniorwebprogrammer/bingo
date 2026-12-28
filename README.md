@@ -60,6 +60,8 @@ Necesitas Node.js 22 y un proyecto de [Supabase](https://supabase.com) (vale el 
 
 Por defecto hay una línea y un bingo por ronda; se pueden repartir hasta 20 de cada, o ninguna línea. Se pueden cambiar en mitad de la partida, sin bajar de los premios ya dados, y la ronda nueva conserva la configuración. La línea se comprueba con 5 números y el bingo con 15.
 
+El sorteo no es azar puro: favorece a las decenas que van atrasadas para que no salgan rachas de una misma zona. Cualquier bola que quede puede salir. Se ajusta con `BALANCE` en [src/lib/bingo.ts](src/lib/bingo.ts) (0 es azar puro).
+
 Al resolver un bingo, la bola del último número rueda por una bolera: si el cartón es válido derriba los bolos, y si no, se va por el canal.
 
 El modo automático funciona desde el móvil: deja el panel abierto y en primer plano.

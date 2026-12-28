@@ -106,3 +106,48 @@ describe('varios premios por ronda', () => {
     expect(game).toMatchObject({ maxLines: 3, maxBingos: 2, linesAwarded: 0, bingosAwarded: 0 });
   });
 });
+
+/** Azar con semilla: el test sale igual cada vez. */
+function seeded(seed: number): () => number {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+describe('reparto de las bolas', () => {
+  const GAMES = 2000;
+  const BALLS = 30;
+  const random = seeded(1);
+  const games = Array.from({ length: GAMES }, () => {
+    let game = bingo.createGame(4);
+    for (let i = 0; i < BALLS; i++) game = bingo.drawNumber(game, random);
+    return game.drawnNumbers;
+  });
+
+  it('casi nunca se amontonan en una decena', () => {
+    const lopsided = games.filter((numbers) => {
+      const columns = Array<number>(9).fill(0);
+      for (const n of numbers) columns[Math.min(8, Math.floor(n / 10))]++;
+      return Math.max(...columns) >= 7;
+    });
+    // Con azar puro pasa en el 13 % de las partidas
+    expect(lopsided.length / GAMES).toBeLessThan(0.01);
+  });
+
+  it('todos los números tienen las mismas opciones', () => {
+    const seen = Array<number>(91).fill(0);
+    for (const n of games.flat()) seen[n]++;
+    const rates = seen.slice(1).map((count) => count / GAMES);
+
+    expect(Math.min(...rates)).toBeGreaterThan(0.28);
+    expect(Math.max(...rates)).toBeLessThan(0.39);
+  });
+
+  it('funciona en los extremos del azar', () => {
+    expect(bingo.drawNumber(bingo.createGame(4), () => 0).drawnNumbers).toEqual([1]);
+    expect(bingo.drawNumber(bingo.createGame(4), () => 0.9999999999).drawnNumbers).toEqual([90]);
+  });
+});

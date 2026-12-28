@@ -3,6 +3,9 @@ import type { BingoGame, Limits, PrizeType } from '../types/bingo';
 export const TOTAL_BALLS = 90;
 export const MAX_PRIZES = 20;
 
+/** Cuánto se favorecen las decenas atrasadas al sacar bola. Con 0 es azar puro. */
+const BALANCE = 0;
+
 export function createGame(playersCount: number, limits: Limits = { maxLines: 1, maxBingos: 1 }): BingoGame {
   return {
     playersCount,
@@ -19,7 +22,7 @@ export function createGame(playersCount: number, limits: Limits = { maxLines: 1,
 export function drawNumber(game: BingoGame, random = Math.random): BingoGame {
   if (!canDraw(game)) return game;
 
-  const ball = pickRandom(getRemainingNumbers(game), random);
+  const ball = pickBalanced(getRemainingNumbers(game), random);
   return addBall(game, ball);
 }
 
@@ -110,8 +113,28 @@ function getRemainingNumbers(game: BingoGame): number[] {
   return all.filter((n) => !drawn.has(n));
 }
 
-function pickRandom(numbers: number[], random: () => number): number {
-  return numbers[Math.floor(random() * numbers.length)];
+/**
+ * Sorteo repartido: con azar puro salen rachas de una misma decena. Aquí una bola pesa
+ * menos cuanto más vacía está ya su decena, pero todas las que quedan pueden salir.
+ */
+function pickBalanced(numbers: number[], random: () => number): number {
+  const left = new Map<number, number>();
+  for (const n of numbers) left.set(columnOf(n), (left.get(columnOf(n)) ?? 0) + 1);
+  const weights = numbers.map((n) => (left.get(columnOf(n))! / columnSize(columnOf(n))) ** BALANCE);
+
+  let target = random() * weights.reduce((total, weight) => total + weight, 0);
+  const index = weights.findIndex((weight) => (target -= weight) < 0);
+  return numbers.at(index)!; // -1 (error de redondeo) es la última
+}
+
+// Las columnas del cartón: 1-9, 10-19, …, 70-79 y 80-90
+function columnOf(n: number): number {
+  return Math.min(8, Math.floor(n / 10));
+}
+
+function columnSize(column: number): number {
+  if (column === 0) return 9;
+  return column === 8 ? 11 : 10;
 }
 
 function addBall(game: BingoGame, ball: number): BingoGame {
