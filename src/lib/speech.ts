@@ -1,15 +1,20 @@
-export function say(text: string): void {
-  if (!('speechSynthesis' in window)) return;
+/** Audios de public/audio. Se generan con scripts/generate_voices.py */
+export type Clip = number | 'sound-on' | `${'line' | 'bingo'}-${'check' | 'ok' | 'no'}`;
 
-  window.speechSynthesis.cancel();
-  const message = new SpeechSynthesisUtterance(text);
-  message.lang = 'es-ES';
-  message.rate = 0.9;
-  window.speechSynthesis.speak(message);
-}
+// Un único reproductor: una vez desbloqueado con un clic, el navegador deja reutilizarlo
+let player: HTMLAudioElement | undefined;
 
-/** "22" -> "22. Dos, dos" */
-export function ballPhrase(ball: number): string {
-  if (ball < 10) return `El ${ball}`;
-  return `${ball}. ${String(ball).split('').join(', ')}`;
+/** Reproduce un audio, cortando el anterior. Devuelve false si el navegador no deja. */
+export async function play(clip: Clip): Promise<boolean> {
+  player ??= new Audio();
+  player.src = `/audio/${clip}.mp3`;
+  try {
+    await player.play();
+    return true;
+  } catch (error) {
+    // AbortError: otro audio lo ha interrumpido, no es un fallo
+    if (error instanceof DOMException && error.name === 'AbortError') return true;
+    console.error(error);
+    return false;
+  }
 }

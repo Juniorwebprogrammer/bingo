@@ -5,7 +5,10 @@ create table public.bingo_games (
   status text not null default 'waiting'
     check (status in ('waiting', 'playing', 'paused', 'finished')),
   claim jsonb,
-  line_awarded boolean not null default false,
+  max_lines integer not null default 1 check (max_lines >= 0),
+  max_bingos integer not null default 1 check (max_bingos >= 1),
+  lines_awarded integer not null default 0,
+  bingos_awarded integer not null default 0,
   version integer not null default 0
 );
 

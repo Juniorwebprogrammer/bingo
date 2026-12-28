@@ -1,36 +1,137 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bingo
 
-## Getting Started
+Bingo de 90 bolas para jugar en casa o en un local: el televisor muestra las bolas y las canta, y la partida se dirige desde el móvil. Los cartones son de papel.
 
-First, run the development server:
+![Pantalla principal con la bola actual y el tablero](docs/pantalla.png)
+
+![Bolera al resolver un bingo](docs/bolos.png)
+
+| Han cantado | Premio confirmado | Cartón no válido |
+| --- | --- | --- |
+| ![Bola cayendo al cantar línea](docs/comprobando.png) | ![Animación de bingo con confeti](docs/premio.png) | ![Aviso de línea no válida](docs/no.png) |
+
+## Qué hace
+
+- **Pantalla del televisor** (`/`): bola actual, las cinco anteriores, tablero del 1 al 90, premios repartidos y, cuando alguien canta, una bola que cae rebotando y carteles animados.
+- **Panel de control** (`/admin`): protegido con PIN. Saca bolas a mano o en automático, comprueba los cartones y empieza rondas nuevas.
+- **Voz**: audios en MP3 generados con una voz neuronal, así que suena también en televisores sin voces instaladas.
+- **Tiempo real**: la pantalla se actualiza sola con Supabase Realtime.
+
+## Puesta en marcha
+
+Necesitas Node.js 22 y un proyecto de [Supabase](https://supabase.com) (vale el plan gratuito).
+
+1. Instala las dependencias:
+
+   ```bash
+   npm ci
+   ```
+
+2. En Supabase, abre **SQL Editor** y ejecuta [supabase/schema.sql](supabase/schema.sql). Crea la tabla, los permisos y activa Realtime.
+
+   Si ya tenías la tabla de una versión anterior, ejecuta en su lugar [supabase/migrations/001_limites_de_premios.sql](supabase/migrations/001_limites_de_premios.sql) antes de actualizar la app.
+
+3. Crea el archivo `.env.local` en la raíz:
+
+   | Variable | Para qué sirve |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave pública. El navegador solo puede leer |
+   | `SUPABASE_SECRET_KEY` | Clave secreta. Solo la usa el servidor para escribir |
+   | `ADMIN_PIN` | PIN del panel de control |
+
+   No subas este archivo al repositorio ni pongas `NEXT_PUBLIC_` delante de la clave secreta o del PIN.
+
+4. Arranca la app:
+
+   ```bash
+   npm run dev
+   ```
+
+   Abre <http://localhost:3000> para la pantalla y <http://localhost:3000/admin> para el panel.
+
+## Cómo se juega
+
+1. Abre `/` en el televisor y pulsa **Activar sonido** (con el mando, basta con OK). Los navegadores no dejan sonar nada hasta que se pulsa algo, así que hay que repetirlo si se recarga la página.
+2. Abre `/admin` en el móvil, escribe el PIN y ajusta los jugadores y cuántas líneas y bingos habrá.
+3. Saca bolas con **Sacar bola** o elige un intervalo en **Modo automático**.
+4. Si alguien canta, pulsa **Línea** o **Bingo**: la partida se detiene. Escribe los números del cartón y confirma o rechaza.
+5. Después de un premio válido, pulsa **Reanudar**. La ronda termina con el último bingo.
+
+Por defecto hay una línea y un bingo por ronda; se pueden repartir hasta 20 de cada, o ninguna línea. Se pueden cambiar en mitad de la partida, sin bajar de los premios ya dados, y la ronda nueva conserva la configuración. La línea se comprueba con 5 números y el bingo con 15.
+
+Al resolver un bingo, la bola del último número rueda por una bolera: si el cartón es válido derriba los bolos, y si no, se va por el canal.
+
+El modo automático funciona desde el móvil: deja el panel abierto y en primer plano.
+
+Con **Probar animación**, la pantalla enseña durante unos 30 segundos una línea válida, un bingo válido y otro no válido, marcados como «PRUEBA», sin cambiar la partida. Sirve para comprobar el televisor y el volumen antes de empezar. Si sale una bola o alguien canta, la prueba se corta.
+
+## Publicar
+
+Cualquier alojamiento que ejecute Next.js sirve. En [Vercel](https://vercel.com), importa el repositorio y añade las cuatro variables de `.env.local`. Después abre la dirección publicada en el televisor.
+
+Para probar en local desde el televisor, ejecuta `npm run build && npm start` y entra en `http://IP-DE-TU-ORDENADOR:3000` desde la misma red.
+
+## Tests
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test            # una pasada
+npm run test:watch  # se repiten al guardar
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Usan Vitest y Testing Library, con la base de datos y el audio simulados: no tocan tu partida ni necesitan `.env.local`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Archivo | Qué comprueba |
+| --- | --- |
+| `tests/bingo.test.ts` | Reglas: sacar, deshacer, cantar, confirmar y rechazar |
+| `tests/gameRow.test.ts` | Conversión entre la partida y la fila de la base de datos |
+| `tests/actions.test.ts` | PIN, control de versiones y errores al guardar |
+| `tests/announce.test.ts` | Qué se canta y qué cartel toca |
+| `tests/speech.test.ts` | Reproducción y que no falte ningún MP3 |
+| `tests/useAnnouncer.test.tsx` | El sonido solo suena cuando está activado |
+| `tests/StatusOverlay.test.tsx` | Carteles de premio y de cartón no válido |
+| `tests/ClaimPanel.test.tsx` | Comprobación del cartón en el panel |
+| `tests/Controls.test.tsx` | Líneas, bingos y botón de prueba del panel |
+| `tests/useAnimationPreview.test.tsx` | La prueba de animaciones no se mezcla con la partida |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+No hay tests de extremo a extremo contra un Supabase real.
 
-## Learn More
+## Cambiar las voces
 
-To learn more about Next.js, take a look at the following resources:
+Los audios de `public/audio/` se generan con [Piper](https://github.com/OHF-Voice/piper1-gpl), que funciona en tu ordenador sin clave de API. La voz incluida es `es_ES-davefx-medium`, con datos de entrenamiento CC0.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+python3 -m venv .venv
+.venv/bin/pip install piper-tts lameenc
+.venv/bin/python -m piper.download_voices es_ES-davefx-medium --download-dir .voices
+.venv/bin/python scripts/generate_voices.py .voices/es_ES-davefx-medium.onnx
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Las frases están en [scripts/generate_voices.py](scripts/generate_voices.py). Para usar otra voz, cambia el nombre del modelo y revisa su licencia.
 
-## Deploy on Vercel
+## Si algo falla
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Problema | Qué mirar |
+| --- | --- |
+| Se queda en «Conectando…» | Las variables de Supabase y que se haya ejecutado `schema.sql` |
+| La pantalla no se actualiza sola | Que Realtime esté activado en la tabla `bingo_games` |
+| No suena | Que se haya pulsado **Activar sonido**, el volumen y que `/audio/1.mp3` se abra en el navegador |
+| «No se pudo activar» | El navegador ha bloqueado el audio: vuelve a pulsar el botón |
+| El panel dice que falta actualizar la base de datos | Ejecuta la migración de `supabase/migrations/` |
+| El panel dice que no puede guardar | `SUPABASE_SECRET_KEY` y la conexión |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Estructura
+
+```
+src/
+  app/          Páginas (/ y /admin) y la acción de servidor que escribe
+  components/   Pantalla del televisor, carteles animados y panel
+  hooks/        Tiempo real, voz y modo automático
+  lib/          Reglas del juego, sin React
+public/audio/   Voces en MP3
+supabase/       Esquema de la base de datos
+tests/          Tests
+```
+
+Hecho con Next.js 16, React 19, Material UI y Supabase.

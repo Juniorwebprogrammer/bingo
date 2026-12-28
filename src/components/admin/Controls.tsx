@@ -10,8 +10,11 @@ import { useState } from 'react';
 import { sendCommand } from '../../app/actions';
 import { useAutoDraw } from '../../hooks/useAutoDraw';
 import { useGame } from '../../hooks/useGame';
-import type { BingoGame, Command } from '../../types/bingo';
+import { canClaim, MAX_PRIZES, prizesLeft } from '../../lib/bingo';
+import type { BingoGame, Command, Limits } from '../../types/bingo';
 import { ClaimPanel } from './ClaimPanel';
+import { PreviewButton } from './PreviewButton';
+import { Stepper } from './Stepper';
 
 type Send = (command: Command) => void;
 
@@ -37,7 +40,9 @@ export function Controls({ pin }: { pin: string }) {
         <MenuItem value={0}>Desactivado</MenuItem>
         {[5, 8, 10, 15].map((s) => <MenuItem key={s} value={s}>Cada {s} segundos</MenuItem>)}
       </TextField>
-      <Players game={game} busy={busy} send={send} />
+      <Settings game={game} busy={busy} send={send} />
+      {/* Con un canto o bolas automáticas, la pantalla cortaría la prueba */}
+      <PreviewButton disabled={game.claim !== null || seconds !== null} />
       <Button color="error" disabled={busy} onClick={() => {
         if (!window.confirm('¿Empezar una ronda nueva?')) return;
         setSeconds(null);
@@ -69,8 +74,8 @@ function useCommands(pin: string) {
 
 function Summary({ game }: { game: BingoGame }) {
   return (
-    <Stack sx={{ alignItems: 'center' }}>
-      <Typography sx={{ fontSize: 96, fontWeight: 900, lineHeight: 1 }}>
+    <Stack sx={{ alignItems: 'center', bgcolor: 'background.paper', borderRadius: 2, p: 2 }}>
+      <Typography sx={{ fontSize: 96, fontWeight: 900, lineHeight: 1, color: 'primary.main' }}>
         {game.drawnNumbers.at(-1) ?? '–'}
       </Typography>
       <Typography color="text.secondary">
@@ -81,8 +86,7 @@ function Summary({ game }: { game: BingoGame }) {
 }
 
 function PlayButtons({ game, busy, send }: { game: BingoGame; busy: boolean; send: Send }) {
-  const { status, claim, lineAwarded, drawnNumbers } = game;
-  const canSing = !busy && !claim && (status === 'playing' || status === 'paused');
+  const { status, claim, drawnNumbers } = game;
 
   return (
     <>
@@ -96,13 +100,13 @@ function PlayButtons({ game, busy, send }: { game: BingoGame; busy: boolean; sen
         {status === 'paused' ? 'Reanudar' : 'Pausar'}
       </Button>
       <Stack direction="row" spacing={2}>
-        <Button fullWidth variant="contained" color="info" size="large" disabled={!canSing || lineAwarded}
+        <Button fullWidth variant="contained" color="info" size="large" disabled={busy || !canClaim(game, 'line')}
           onClick={() => send({ type: 'claim', prize: 'line' })}>
-          Línea
+          Línea · quedan {prizesLeft(game, 'line')}
         </Button>
-        <Button fullWidth variant="contained" color="success" size="large" disabled={!canSing}
+        <Button fullWidth variant="contained" color="success" size="large" disabled={busy || !canClaim(game, 'bingo')}
           onClick={() => send({ type: 'claim', prize: 'bingo' })}>
-          Bingo
+          Bingo · quedan {prizesLeft(game, 'bingo')}
         </Button>
       </Stack>
       <Button disabled={busy || claim !== null || drawnNumbers.length === 0}
@@ -113,15 +117,18 @@ function PlayButtons({ game, busy, send }: { game: BingoGame; busy: boolean; sen
   );
 }
 
-function Players({ game, busy, send }: { game: BingoGame; busy: boolean; send: Send }) {
-  const change = (delta: number) =>
-    send({ type: 'setPlayers', playersCount: game.playersCount + delta });
+function Settings({ game, busy, send }: { game: BingoGame; busy: boolean; send: Send }) {
+  const { playersCount, maxLines, maxBingos } = game;
+  const setLimits = (limits: Partial<Limits>) => send({ type: 'setLimits', maxLines, maxBingos, ...limits });
 
   return (
-    <Stack direction="row" spacing={2} sx={{ alignItems: 'center', justifyContent: 'center' }}>
-      <Button variant="outlined" disabled={busy || game.playersCount <= 1} onClick={() => change(-1)}>−</Button>
-      <Typography>Jugadores: {game.playersCount}</Typography>
-      <Button variant="outlined" disabled={busy} onClick={() => change(1)}>+</Button>
+    <Stack spacing={1}>
+      <Stepper label="Jugadores" value={playersCount} min={1} busy={busy}
+        onChange={(value) => send({ type: 'setPlayers', playersCount: value })} />
+      <Stepper label="Líneas por partida" value={maxLines} min={game.linesAwarded} max={MAX_PRIZES} busy={busy}
+        onChange={(value) => setLimits({ maxLines: value })} />
+      <Stepper label="Bingos por partida" value={maxBingos} min={Math.max(1, game.bingosAwarded)} max={MAX_PRIZES}
+        busy={busy} onChange={(value) => setLimits({ maxBingos: value })} />
     </Stack>
   );
 }

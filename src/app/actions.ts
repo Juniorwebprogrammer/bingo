@@ -5,12 +5,17 @@ import * as bingo from '../lib/bingo';
 import { GAME_ID, toGame, toRow, type GameRow } from '../lib/gameRow';
 import type { BingoGame, Command, CommandResult } from '../types/bingo';
 
+const MIGRATION_PENDING = 'Falta actualizar la base de datos: ejecuta supabase/migrations/001_limites_de_premios.sql';
+
 // Devolvemos { error } en vez de lanzar: en producción Next oculta el mensaje de las excepciones
 export async function sendCommand(pin: string, command: Command): Promise<CommandResult> {
   if (!isValidPin(pin)) return { error: 'PIN incorrecto' };
 
   try {
-    await runCommand(command);
+    const row = await readRow();
+    if (!('max_lines' in row)) return { error: MIGRATION_PENDING };
+
+    await saveGame(applyCommand(toGame(row), command), row.version);
     return {};
   } catch (error) {
     console.error(error);
@@ -24,12 +29,6 @@ export async function checkPin(pin: string): Promise<boolean> {
 
 function isValidPin(pin: string): boolean {
   return Boolean(process.env.ADMIN_PIN) && pin === process.env.ADMIN_PIN;
-}
-
-async function runCommand(command: Command): Promise<void> {
-  const row = await readRow();
-  const next = applyCommand(toGame(row), command);
-  await saveGame(next, row.version);
 }
 
 function db() {
@@ -54,7 +53,8 @@ function applyCommand(game: BingoGame, command: Command): BingoGame {
     case 'claim': return bingo.startClaim(game, command.prize);
     case 'confirm': return bingo.confirmClaim(game);
     case 'reject': return bingo.rejectClaim(game);
-    case 'newRound': return bingo.createGame(game.playersCount);
+    case 'newRound': return bingo.createGame(game.playersCount, game);
+    case 'setLimits': return bingo.setLimits(game, command);
     case 'setPlayers': return { ...game, playersCount: Math.max(1, command.playersCount) };
   }
 }
