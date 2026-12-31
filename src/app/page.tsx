@@ -4,7 +4,6 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { CurrentBall } from '../components/CurrentBall';
-import { KeepAwake } from '../components/KeepAwake';
 import { ScreenHeader, type SoundState } from '../components/ScreenHeader';
 import { StatusOverlay } from '../components/StatusOverlay';
 import { TvBoard } from '../components/TvBoard';
@@ -50,7 +49,6 @@ export default function ScreenPage() {
         },
       }}
     >
-      <KeepAwake />
       <ScreenHeader game={game} sound={sound} onEnableSound={enableSound} />
       <CurrentBall drawnNumbers={game.drawnNumbers} />
       <TvBoard drawnNumbers={game.drawnNumbers} />

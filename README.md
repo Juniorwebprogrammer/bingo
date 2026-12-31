@@ -80,15 +80,6 @@ La app se compila para **Chrome 68 o posterior**, que en LG es webOS 5 (2020) en
 
 Para mantenerlo, no uses en los estilos `min()`, `max()`, `inset` ni `gap` en contenedores flex. Los tests detectan los tres primeros.
 
-## Salvapantallas
-
-Para que el televisor no active el salvapantallas, la pantalla reproduce en una esquina un vídeo en bucle sin sonido (`public/video/fondo.mp4`), y donde el navegador lo permite pide además mantenerse encendida. Si cambias el color del fondo, vuelve a generar el vídeo:
-
-```bash
-.venv/bin/pip install imageio-ffmpeg
-.venv/bin/python scripts/generate_background.py
-```
-
 ## Tests
 
 ```bash
@@ -133,7 +124,6 @@ Las frases están en [scripts/generate_voices.py](scripts/generate_voices.py). P
 | --- | --- |
 | Se queda en «Conectando…» | Espera 15 segundos: la pantalla mostrará el error y el navegador. Revisa las variables de Supabase, `schema.sql` y que el televisor sea compatible |
 | La pantalla no se actualiza sola | Que Realtime esté activado en la tabla `bingo_games` |
-| Salta el salvapantallas | Que `/video/fondo.mp4` se abra en el televisor. Pulsa OK una vez por si el navegador no dejó arrancar el vídeo |
 | No suena | Que se haya pulsado **Activar sonido**, el volumen y que `/audio/1.mp3` se abra en el navegador |
 | «No se pudo activar» | El navegador ha bloqueado el audio: vuelve a pulsar el botón |
 | El panel dice que falta actualizar la base de datos | Ejecuta la migración de `supabase/migrations/` |
