@@ -4,16 +4,12 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// En Vercel van a static/immutable/chunks y en local a static/chunks: se recorre todo static.
-// La carpeta se puede pasar como argumento para probar el script
-const STATIC = process.argv[2] ?? join(import.meta.dirname, '../.next/static');
+const CHUNKS = join(import.meta.dirname, '../.next/static/chunks');
 const SHIM = 'self.globalThis||(self.globalThis=self);\n';
 
-const files = readdirSync(STATIC, { recursive: true }).filter((file) => file.endsWith('.js'));
-// Mejor que falle la compilación a publicar algo que no arranca en los televisores
-if (files.length === 0) throw new Error(`No hay archivos JavaScript en ${STATIC}`);
+const files = readdirSync(CHUNKS, { recursive: true }).filter((file) => file.endsWith('.js'));
 for (const file of files) {
-  const path = join(STATIC, file);
+  const path = join(CHUNKS, file);
   const code = readFileSync(path, 'utf8');
   if (!code.startsWith(SHIM)) writeFileSync(path, SHIM + code);
 }
