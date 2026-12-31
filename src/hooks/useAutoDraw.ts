@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { BOWLING_SECONDS } from '../lib/timings';
 import type { BingoGame } from '../types/bingo';
+import { useWakeLock } from './useWakeLock';
 
 /** Saca una bola cada `seconds` mientras la partida siga activa. null = desactivado. */
 export function useAutoDraw(game: BingoGame | null, seconds: number | null, draw: () => void): void {
@@ -30,29 +31,6 @@ export function useAutoDraw(game: BingoGame | null, seconds: number | null, draw
     return () => clearTimeout(timer);
   }, [seconds, isActive, count]);
 
+  // Evita que el móvil se apague en modo automático
   useWakeLock(seconds !== null);
-}
-
-// Evita que el móvil se apague en modo automático
-function useWakeLock(active: boolean): void {
-  useEffect(() => {
-    if (!active || !('wakeLock' in navigator)) return;
-
-    let lock: WakeLockSentinel | undefined;
-    let cancelled = false;
-    const request = async () => {
-      if (document.visibilityState !== 'visible') return;
-      const sentinel = await navigator.wakeLock.request('screen').catch(() => undefined);
-      if (cancelled) void sentinel?.release();
-      else lock = sentinel;
-    };
-    void request();
-    document.addEventListener('visibilitychange', request);
-
-    return () => {
-      cancelled = true;
-      document.removeEventListener('visibilitychange', request);
-      void lock?.release();
-    };
-  }, [active]);
 }
