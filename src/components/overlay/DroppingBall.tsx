@@ -1,15 +1,16 @@
 import Box from '@mui/material/Box';
+import { PORTRAIT } from '../../lib/layout';
 import { drop, roll, shadow, shockwave } from './animations';
 
 export const DROP_SECONDS = 1.8;
 
-const SIZE = 'min(24vw, 30vh)';
+const SIZE = { width: '30vmin', height: '30vmin', [PORTRAIT]: { width: '24vmin', height: '24vmin' } };
 const CENTERED = { display: 'flex', alignItems: 'center', justifyContent: 'center' };
 
 /** La bola cae desde arriba, rebota y se asienta, al estilo de los juegos de consola. */
 export function DroppingBall({ number }: { number?: number }) {
   return (
-    <Box data-testid="dropping-ball" sx={{ position: 'relative', width: SIZE, height: SIZE, mb: '3vmin', flexShrink: 0 }}>
+    <Box data-testid="dropping-ball" sx={{ position: 'relative', ...SIZE, mb: '3vmin', flexShrink: 0 }}>
       <Box
         aria-hidden
         sx={{
@@ -40,7 +41,7 @@ export function DroppingBall({ number }: { number?: number }) {
           <Box
             sx={{
               ...CENTERED, width: '64%', height: '64%', borderRadius: '50%', bgcolor: '#fffdf5', color: '#141033',
-              fontSize: 'min(8vw, 10vh)', fontWeight: 900,
+              fontSize: '10vmin', [PORTRAIT]: { fontSize: '8vmin' }, fontWeight: 900,
             }}
           >
             {number ?? '?'}

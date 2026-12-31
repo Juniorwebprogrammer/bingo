@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box';
+import { PORTRAIT } from '../../lib/layout';
 import { draw, popIn } from './animations';
 
 const PATHS = {
@@ -13,7 +14,10 @@ export function ResultMark({ result }: { result: 'ok' | 'no' }) {
   return (
     <Box
       component="svg" viewBox="0 0 100 100" role="img" aria-label={result === 'ok' ? 'Correcto' : 'Incorrecto'}
-      sx={{ width: 'min(24vw, 28vh)', height: 'min(24vw, 28vh)', animation: `${popIn} 0.5s ease-out both` }}
+      sx={{
+        position: 'relative', width: '28vmin', height: '28vmin', flexShrink: 0, animation: `${popIn} 0.5s ease-out both`,
+        [PORTRAIT]: { width: '24vmin', height: '24vmin' },
+      }}
     >
       <circle cx="50" cy="50" r="48" fill={COLORS[result]} />
       {PATHS[result].map((path, index) => (

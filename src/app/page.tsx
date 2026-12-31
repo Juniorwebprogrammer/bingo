@@ -10,6 +10,7 @@ import { TvBoard } from '../components/TvBoard';
 import { useAnimationPreview } from '../hooks/useAnimationPreview';
 import { useAnnouncer } from '../hooks/useAnnouncer';
 import { useGame } from '../hooks/useGame';
+import { PORTRAIT } from '../lib/layout';
 import { play } from '../lib/speech';
 
 export default function ScreenPage() {
@@ -24,7 +25,11 @@ export default function ScreenPage() {
   if (!game) {
     return (
       <Box sx={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Typography sx={{ fontSize: '5vmin' }}>Conectando…</Typography>
+        <Box sx={{ textAlign: 'center', p: '5vmin' }}>
+          <Typography sx={{ fontSize: '5vmin' }}>Conectando…</Typography>
+          {/* Lo rellena BootDiagnostics si tarda demasiado */}
+          <div id="boot-help" />
+        </Box>
       </Box>
     );
   }
@@ -36,11 +41,11 @@ export default function ScreenPage() {
         height: '100vh', overflow: 'hidden', p: '3.5vmin', gap: '3vmin',
         display: 'grid', gridTemplateColumns: 'minmax(0, 5fr) minmax(0, 7fr)',
         gridTemplateRows: 'auto minmax(0, 1fr)',
-        '--ball': 'min(34vw, 58vh)',
-        '@media (orientation: portrait)': {
+        '--ball': '58vmin',
+        [PORTRAIT]: {
           gridTemplateColumns: 'minmax(0, 1fr)',
           gridTemplateRows: 'auto auto minmax(0, 1fr)',
-          '--ball': 'min(62vw, 32vh)',
+          '--ball': '62vmin',
         },
       }}
     >

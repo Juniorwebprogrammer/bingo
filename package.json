@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/patch_old_tv.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -31,5 +32,11 @@
     "jsdom": "^26.1.0",
     "typescript": "^5",
     "vitest": "^4.1.12"
-  }
+  },
+  "browserslist": [
+    "chrome 68",
+    "edge 111",
+    "firefox 111",
+    "safari 16.4"
+  ]
 }

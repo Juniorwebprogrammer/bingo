@@ -74,6 +74,12 @@ Cualquier alojamiento que ejecute Next.js sirve. En [Vercel](https://vercel.com)
 
 Para probar en local desde el televisor, ejecuta `npm run build && npm start` y entra en `http://IP-DE-TU-ORDENADOR:3000` desde la misma red.
 
+## Televisores compatibles
+
+La app se compila para **Chrome 68 o posterior**, que en LG es webOS 5 (2020) en adelante. Los modelos de 2019 y anteriores (webOS 4, Chrome 53) no están soportados.
+
+Para mantenerlo, no uses en los estilos `min()`, `max()`, `inset` ni `gap` en contenedores flex. Los tests detectan los tres primeros.
+
 ## Tests
 
 ```bash
@@ -116,7 +122,7 @@ Las frases están en [scripts/generate_voices.py](scripts/generate_voices.py). P
 
 | Problema | Qué mirar |
 | --- | --- |
-| Se queda en «Conectando…» | Las variables de Supabase y que se haya ejecutado `schema.sql` |
+| Se queda en «Conectando…» | Espera 15 segundos: la pantalla mostrará el error y el navegador. Revisa las variables de Supabase, `schema.sql` y que el televisor sea compatible |
 | La pantalla no se actualiza sola | Que Realtime esté activado en la tabla `bingo_games` |
 | No suena | Que se haya pulsado **Activar sonido**, el volumen y que `/audio/1.mp3` se abra en el navegador |
 | «No se pudo activar» | El navegador ha bloqueado el audio: vuelve a pulsar el botón |

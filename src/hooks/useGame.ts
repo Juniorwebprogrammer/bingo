@@ -34,7 +34,8 @@ function subscribeToGame(onRow: (row: GameRow) => void): () => void {
 }
 
 async function fetchGame(onRow: (row: GameRow) => void): Promise<void> {
-  const { data } = await supabase.from('bingo_games').select('*').eq('id', GAME_ID).single();
+  const { data, error } = await supabase.from('bingo_games').select('*').eq('id', GAME_ID).single();
+  if (error) console.error(`Supabase: ${error.message}`);
   if (data) onRow(data as GameRow);
 }
 

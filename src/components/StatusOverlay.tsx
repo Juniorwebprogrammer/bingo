@@ -3,6 +3,7 @@ import Typography from '@mui/material/Typography';
 import { useEffect, useState } from 'react';
 import { useRejectedPrize } from '../hooks/useRejectedPrize';
 import { getBanner, type Banner } from '../lib/banner';
+import { PORTRAIT } from '../lib/layout';
 import { BOWLING_SECONDS } from '../lib/timings';
 import type { BingoGame } from '../types/bingo';
 import { fadeIn, heartbeat, shake, slam, spin } from './overlay/animations';
@@ -42,10 +43,10 @@ function BannerScreen({ banner, ball, isTest }: BannerProps) {
     <Box
       role="status"
       sx={{
-        position: 'fixed', inset: 0, overflow: 'hidden', p: '5vmin',
+        position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden', p: '5vmin',
         bgcolor: revealed ? LOOKS[kind].background : 'rgba(8,6,28,0.97)', transition: 'background-color 0.4s',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-        gap: '2vmin', textAlign: 'center', animation: `${fadeIn} 0.25s ease-out`,
+        textAlign: 'center', animation: `${fadeIn} 0.25s ease-out`,
       }}
     >
       {isBowling && <BowlingScene strike={kind === 'ok'} number={ball} dimmed={revealed} />}
@@ -71,13 +72,13 @@ function BannerContent({ banner: { kind, prize, title, subtitle }, ball }: { ban
       {kind === 'checking' && <DroppingBall number={ball} />}
       <Typography
         sx={{
-          position: 'relative', fontSize: 'min(14vw, 24vh)', fontWeight: 900, lineHeight: 1.1,
+          position: 'relative', mt: '2vmin', fontSize: '24vmin', [PORTRAIT]: { fontSize: '14vmin' }, fontWeight: 900, lineHeight: 1.1,
           color: look.color, textShadow: '0 1vmin 3vmin rgba(0,0,0,0.6)', animation: look.animation,
         }}
       >
         {title}
       </Typography>
-      <Typography sx={{ position: 'relative', fontSize: '5vmin' }}>{subtitle}</Typography>
+      <Typography sx={{ position: 'relative', mt: '2vmin', fontSize: '5vmin' }}>{subtitle}</Typography>
     </>
   );
 }

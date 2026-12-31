@@ -17,7 +17,7 @@ export function ScreenHeader({ game, sound, onEnableSound }: Props) {
     <Box
       sx={{
         gridColumn: '1 / -1', display: 'flex', flexWrap: 'wrap',
-        alignItems: 'center', justifyContent: 'space-between', gap: '2vmin',
+        alignItems: 'center', justifyContent: 'space-between',
       }}
     >
       <Typography sx={{ fontSize: '7vmin', fontWeight: 900, letterSpacing: '1vmin', color: 'primary.main', lineHeight: 1 }}>
@@ -34,7 +34,7 @@ export function ScreenHeader({ game, sound, onEnableSound }: Props) {
           {sound === 'failed' ? 'No se pudo activar. Reintentar' : 'Activar sonido'}
         </Button>
       )}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '1.5vmin' }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', '& > *': { ml: '1.5vmin', my: '0.4vmin' } }}>
         <Stat label="Jugadores" value={game.playersCount} />
         {game.maxLines > 0 && <Stat label="Líneas" value={`${game.linesAwarded} / ${game.maxLines}`} />}
         <Stat label="Bingos" value={`${game.bingosAwarded} / ${game.maxBingos}`} />

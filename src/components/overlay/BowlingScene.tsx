@@ -1,5 +1,6 @@
 import { keyframes } from '@emotion/react';
 import Box from '@mui/material/Box';
+import { PORTRAIT } from '../../lib/layout';
 import { BOWLING_SECONDS } from '../../lib/timings';
 import { shockwave } from './animations';
 
@@ -7,7 +8,8 @@ const ROLL_SECONDS = 3.5;
 const HIT_SECONDS = ROLL_SECONDS * 0.78;
 
 // Unidad horizontal: la pista mide lo mismo en proporción en cualquier pantalla apaisada o vertical
-const u = (n: number) => `calc(min(1vw, 1.6vh) * ${n})`;
+// --u se define en la escena: 1.6vmin en apaisado y 1vmin en vertical
+const u = (n: number) => `calc(var(--u) * ${n})`;
 // Centrado en x (desde el centro de la pantalla) e y, para la bola
 const at = (x: number, y: number, scale: number) =>
   `translate3d(calc(-50% + ${u(x)}), calc(${y}vh - 50%), 0) scale(${scale})`;
@@ -70,6 +72,7 @@ export function BowlingScene({ strike, number, dimmed }: Props) {
       sx={{
         position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', overflow: 'hidden',
         opacity: dimmed ? 0.3 : 1, transition: 'opacity 0.5s',
+        '--u': '1.6vmin', [PORTRAIT]: { '--u': '1vmin' },
       }}
     >
       <Lane />

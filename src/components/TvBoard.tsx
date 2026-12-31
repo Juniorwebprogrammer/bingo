@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
 import { TOTAL_BALLS } from '../lib/bingo';
+import { PORTRAIT } from '../lib/layout';
 
 const NUMBERS = Array.from({ length: TOTAL_BALLS }, (_, i) => i + 1);
 
@@ -30,7 +31,8 @@ export function TvBoard({ drawnNumbers }: { drawnNumbers: number[] }) {
           key={n}
           sx={{
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            borderRadius: '1.2vmin', fontSize: 'min(2.6vw, 4.6vh)', fontWeight: 800,
+            borderRadius: '1.2vmin', fontSize: '4.6vmin', fontWeight: 800,
+            [PORTRAIT]: { fontSize: '2.6vmin' },
             ...getStyle(n),
           }}
         >

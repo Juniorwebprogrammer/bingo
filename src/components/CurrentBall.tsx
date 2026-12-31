@@ -16,7 +16,7 @@ export function CurrentBall({ drawnNumbers }: { drawnNumbers: number[] }) {
   const previous = drawnNumbers.slice(-6, -1).reverse();
 
   return (
-    <Box sx={{ ...CENTERED, flexDirection: 'column', gap: '4vmin', minHeight: 0 }}>
+    <Box sx={{ ...CENTERED, flexDirection: 'column', minHeight: 0 }}>
       <Box
         key={current} // al cambiar de bola se repite la animación
         sx={{
@@ -45,7 +45,12 @@ export function CurrentBall({ drawnNumbers }: { drawnNumbers: number[] }) {
 
 function PreviousBalls({ numbers }: { numbers: number[] }) {
   return (
-    <Box sx={{ display: 'flex', gap: 'calc(var(--ball) * 0.04)', minHeight: 'calc(var(--ball) * 0.17)' }}>
+    <Box
+      sx={{
+        display: 'flex', mt: '4vmin', minHeight: 'calc(var(--ball) * 0.17)',
+        '& > * + *': { marginLeft: 'calc(var(--ball) * 0.04)' },
+      }}
+    >
       {numbers.map((n, index) => (
         <Box
           key={n}
