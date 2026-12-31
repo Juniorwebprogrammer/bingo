@@ -8,7 +8,10 @@ const RETRY_MILLISECONDS = 10_000;
 // El navegador puede exigir una pulsación del mando antes de dejar reproducir
 const EVENTS = ['visibilitychange', 'keydown', 'click'];
 
-/** Evita el salvapantallas del televisor con un vídeo en bucle que hace de fondo. */
+/**
+ * Evita el salvapantallas del televisor con un vídeo en bucle. Es un cuadrito del mismo color
+ * que la esquina del fondo: algunos televisores pintan el vídeo en negro al interrumpirlo.
+ */
 export function KeepAwake() {
   const video = useRef<HTMLVideoElement>(null);
   useWakeLock(true);
@@ -35,7 +38,7 @@ export function KeepAwake() {
       component="video" ref={video} src="/video/fondo.mp4"
       autoPlay muted loop playsInline aria-hidden tabIndex={-1}
       sx={{
-        position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+        position: 'fixed', right: 0, bottom: 0, width: '3vmin', height: '3vmin',
         objectFit: 'cover', zIndex: -1, pointerEvents: 'none',
       }}
     />

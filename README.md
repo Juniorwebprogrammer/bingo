@@ -82,7 +82,7 @@ Para mantenerlo, no uses en los estilos `min()`, `max()`, `inset` ni `gap` en co
 
 ## Salvapantallas
 
-Para que el televisor no active el salvapantallas, el fondo de la pantalla es un vídeo en bucle sin sonido (`public/video/fondo.mp4`), y donde el navegador lo permite se pide además mantener la pantalla encendida. Si cambias el degradado del fondo, vuelve a generar el vídeo:
+Para que el televisor no active el salvapantallas, la pantalla reproduce en una esquina un vídeo en bucle sin sonido (`public/video/fondo.mp4`), y donde el navegador lo permite pide además mantenerse encendida. Si cambias el color del fondo, vuelve a generar el vídeo:
 
 ```bash
 .venv/bin/pip install imageio-ffmpeg
